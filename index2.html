@@ -36,8 +36,8 @@ const MUSIC_LABEL = { none: "음악 없음", calm: "잔잔한 음악", instrumen
 
 // 실험 근거 (활동지 3주차 결과) - 결과 화면에 요약 표시
 const EVIDENCE = {
-  introvert: "내향 참여자 8명: 조용한 카페 평균 8.6점 vs 소음 카페 6.4점",
-  extrovert: "외향 참여자 7명: 조용한 카페 7.7점 vs 적당한 배경음악 카페 8.1점",
+  introvert: "내향 참여자 10명: 조용한 카페 평균 8.6점 vs 소음 카페 6.4점 (10명 중 9명이 소음 환경에서 지문을 여러 번 다시 읽음)",
+  extrovert: "외향 참여자 10명: 조용한 카페 7.7점 vs 적당한 배경음악 카페 8.1점 (10명 중 7명이 너무 조용한 곳은 답답하거나 졸림)",
   chat: "대화 소음이 큰 구역에서는 외향 참여자도 평균 7.0점으로 하락",
 };
 
@@ -186,6 +186,18 @@ const SCENARIOS = [
 const $ = s => document.querySelector(s);
 const root = $("#app");
 const ans = {};
+
+// 실험 근거 카드 (5조 3주차 활동지: 비교 실험 20명)
+function experimentCard(){
+  return `<h2 style="margin-top:24px">실험 근거 (비교 실험 20명)</h2>
+    <div class="card">
+      <p class="why">📊 ${EVIDENCE.introvert}</p>
+      <p class="why">📊 ${EVIDENCE.extrovert}</p>
+      <p class="why">📊 ${EVIDENCE.chat}</p>
+      <p class="why">내향 10명·외향 10명이 조용한 카페와 소음이 있는 카페에서 쉬운 지문을 읽고 퀴즈(10점 만점)를 풀었어요. 소규모 표본이라 방향을 확인한 수준이에요.</p>
+    </div>`;
+}
+
 
 // ===== 위치(GPS) 기능 =====
 // 위치는 이 기기 안에서만 거리 계산에 쓰고, 어디에도 전송하거나 저장하지 않아요.
@@ -392,6 +404,7 @@ function renderGroupResult(){
         <p class="why">${crowdNote(c, ans.type)}</p>
         ${confChip(c)}
         ${evidenceBlock(c)}</div></div>`).join("")}
+    ${experimentCard()}
     <h2 style="margin-top:24px">조사 인사이트</h2>
     ${INSIGHTS.map(i=>`<div class="card"><strong>${i.h}</strong><p class="why">${i.p}</p></div>`).join("")}
     <button class="primary" id="retry">다시 해보기</button>
@@ -432,6 +445,7 @@ function renderResult(){
       </div>`}).join("")}
     <h2 style="margin-top:24px">${loc&&sortMode==="near"?"가까운 순 (추천 점수 높은 카페 중)":"내 성향 기준 전체 순위"}</h2>
     <div class="card">${rankedView.map(({c,s},i)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0"><span>${i+1}. ${c.name}${loc?` <span class="sub">· ${distText(c)}</span>`:""}</span><strong>${s}%</strong></div>`).join("")}</div>
+    ${experimentCard()}
     <h2 style="margin-top:24px">조사 인사이트</h2>
     ${INSIGHTS.map(i=>`<div class="card"><strong>${i.h}</strong><p class="why">${i.p}</p></div>`).join("")}
     <button class="primary" id="retry">다시 해보기</button>
