@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>성향별 공부 카페 추천 2안</title><style>:root{--bg:#faf6f1;--card:#fff;--ink:#2b2520;--sub:#7a6f66;--accent:#8a5a3b;--line:#eadfd3}
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>카공핏 2안</title><style>:root{--bg:#faf6f1;--card:#fff;--ink:#2b2520;--sub:#7a6f66;--accent:#8a5a3b;--line:#eadfd3}
 @media(prefers-color-scheme:dark){:root{--bg:#1d1a17;--card:#27231f;--ink:#f2ebe4;--sub:#a99d92;--accent:#d49a6a;--line:#3a342e}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5}
@@ -29,6 +29,30 @@ a{color:var(--accent)}
 .tag.near{border-color:var(--accent);color:var(--accent)}
 .preset{margin:4px 4px 0 0}
 button:disabled{opacity:.6}
+
+/* 결과 화면 가독성 */
+html{font-size:17px}
+h2{font-size:1.3rem}
+.tag{font-size:.85rem}
+.why{font-size:.95rem}
+.cname{display:block;font-size:1.55rem;font-weight:800;line-height:1.3;margin:2px 0 2px}
+.carea{display:block;font-size:.95rem;color:var(--sub);margin-bottom:6px}
+.score{width:78px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.score b{font-size:1.25rem}
+.score small{font-size:.72rem;font-weight:500;opacity:.92}
+.fit{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.fit .num{font-size:1.5rem;font-weight:800;color:var(--accent)}
+.fit .lab{font-size:.95rem;color:var(--sub)}
+.meter{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.fitinfo{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:14px 18px;margin:14px 0;font-size:.95rem;line-height:1.55}
+.fitinfo p{margin:0 0 8px}
+.fitinfo ul{margin:8px 0 0;padding-left:20px}
+.fitinfo li{margin:4px 0}
+.rank{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:1.05rem}
+.rank:last-child{border-bottom:none}
+.rank strong{font-size:1.15rem}
+.cafe>div{flex:1;min-width:0}
 </style></head><body><main id="app"></main><script>// ===== 5조 관찰·실험 결과를 반영한 데이터 =====
 // 소음 3단계: 0=완전 정숙, 1=잔잔한 음악·백색소음, 2=대화·활동 가능
 const NOISE_LEVELS = ["완전 정숙", "잔잔한 음악·백색소음", "대화·활동 가능"];
@@ -187,6 +211,27 @@ const $ = s => document.querySelector(s);
 const root = $("#app");
 const ans = {};
 
+// 적합도 표시: 내가 고른 조건에 이 카페가 얼마나 잘 맞는지(0~99%)
+function fitBlock(s){
+  return `<div class="fit"><span class="num">${s}%</span><span class="lab">적합도</span><div class="meter"><i style="width:${s}%"></i></div></div>`;
+}
+function fitInfo(){
+  const conf = typeof confChip==="function"
+    ? "<li>신뢰도(보통·낮음·근거 없음)는 적합도와 별개예요. 그 카페 정보가 후기 몇 건에 근거했는지를 뜻해요</li>" : "";
+  return `<div class="fitinfo">
+    <p><b>적합도란?</b> 내가 고른 조건(성향·인원·활동)에 이 카페가 얼마나 잘 맞는지 나타낸 점수예요. 높을수록 잘 맞아요. 카페끼리 비교하려고 만든 점수라 확률은 아니에요.</p>
+    <details><summary>적합도는 이렇게 계산해요</summary>
+      <ul>
+        <li>소음 단계가 내 상황과 비슷할수록 높아져요</li>
+        <li>대화 소음이 적을수록, 가사 있는 음악·시끄러운 BGM이 없을수록 높아져요</li>
+        <li>성향은 혼잡도로 반영해요. 내향형은 한산할수록, 외향형은 적당히 활기 있을수록 가점이에요</li>
+        <li>팀활동이면 어느 정도 소음이 있고 좌석이 넓은 곳이 높아져요</li>
+        ${conf}
+      </ul>
+    </details>
+  </div>`;
+}
+
 // 실험 근거 카드 (5조 3주차 활동지: 비교 실험 20명)
 function experimentCard(){
   return `<h2 style="margin-top:24px">실험 근거 (비교 실험 20명)</h2>
@@ -238,7 +283,7 @@ function locBar(){
         <button class="${sortMode==="rec"?"primary":"ghost"}" id="sortRec">추천순</button>
         <button class="${sortMode==="near"?"primary":"ghost"}" id="sortNear">가까운 순</button>
         <button class="ghost" id="clearLoc">기준 해제</button></p>
-      ${sortMode==="near"?`<p class="why">추천 점수가 높은 카페 중에서 가까운 순으로 보여줘요.</p>`:""}
+      ${sortMode==="near"?`<p class="why">적합도가 높은 카페 중에서 가까운 순으로 보여줘요. 그래서 적합도 순서와 다를 수 있어요.</p>`:""}
     </div>`;
 }
 function bindLoc(){
@@ -394,10 +439,11 @@ function renderGroupResult(){
     <p class="sub">${TYPE_LABEL[ans.type]} · ${n} · ${together ? "팀활동" : "개인 업무"}</p>
     <h2>${together ? n+"이 팀활동을 한다면" : n+"이 각자 개인 업무를 한다면"}, 여기 어때요?</h2>
     <p class="sub">${together ? "대화가 가능한 분위기와 넓은 좌석을 기준으로 골랐어요." : "각자 집중할 수 있는 분위기와 함께 앉을 좌석을 기준으로 골랐어요."}</p>
+    ${fitInfo()}
     ${locBar()}
-    ${ranked.slice(0,5).map(({c,s},i)=>`<div class="card cafe"><div class="score">${s}%</div><div>
+    ${ranked.slice(0,5).map(({c,s},i)=>`<div class="card cafe"><div>
         <p class="sub">${i===0?(loc&&sortMode==="near"?"⭐ 가장 가까운 추천 · ":"⭐ 가장 추천 · "):""}${c.situation}</p>
-        <strong>${c.name}</strong> <span class="sub">· ${c.area}</span><br>
+        <strong class="cname">${c.name}</strong><span class="carea">${c.area}</span>${fitBlock(s)}
         ${distChip(c)}<span class="tag">${c.noiseText}</span><span class="tag">${c.price}</span>${c.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
         <p class="why">${c.feature}</p>
         <p class="why">🕒 ${c.hours} · ${c.addr}</p>
@@ -423,6 +469,8 @@ function renderResult(){
     <div class="bar"><i style="width:100%"></i></div>
     <p class="sub">${TYPE_LABEL[ans.type]} · 1명 · 개인 업무</p>
     <h2>이런 상황이라면, 여기 어때요?</h2>
+    <p class="sub">상황마다 가장 잘 맞는 카페를 골랐고, 적합도가 높은 순서로 보여줘요.</p>
+    ${fitInfo()}
     ${locBar()}
     ${scs.map((sc,idx)=>{
       let list = CAFES.map(c=>({c,f:sc.fit(c)})).sort((x,y)=>y.f-x.f);
@@ -432,19 +480,19 @@ function renderResult(){
       }
       const top = list[0].c, others = list.slice(1,3).filter(x=>x.f>-99).map(x=>x.c.name+(loc?` (${Math.round(distKm(x.c)*1000/10)*10<1000?Math.round(distKm(x.c)*100)*10+"m":distKm(x.c).toFixed(1)+"km"})`:""));
       const mine = ranked.find(r=>r.c===top).s;
-      return `<div class="card">
+      return {s:mine, html:`<div class="card">
         <p class="sub">${sc.title}</p>
-        <strong style="font-size:1.1rem">${top.name}</strong> <span class="sub">· ${top.area}</span><br>
+        <strong class="cname">${top.name}</strong><span class="carea">${top.area}</span>${fitBlock(mine)}
         ${distChip(top)}<span class="tag">${top.noiseText}</span><span class="tag">${top.price}</span>${top.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
         <p class="why">${top.feature}</p>
         <p class="why">🕒 ${top.hours} · ${top.addr}</p>
         ${confChip(top)}
         <p class="why">${crowdNote(top, ans.type)}</p>
         ${evidenceBlock(top)}
-        <p class="why">내 성향 맞음 ${mine}%${others.length?` · 다른 후보: ${others.join(", ")}`:""}</p>
-      </div>`}).join("")}
-    <h2 style="margin-top:24px">${loc&&sortMode==="near"?"가까운 순 (추천 점수 높은 카페 중)":"내 성향 기준 전체 순위"}</h2>
-    <div class="card">${rankedView.map(({c,s},i)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0"><span>${i+1}. ${c.name}${loc?` <span class="sub">· ${distText(c)}</span>`:""}</span><strong>${s}%</strong></div>`).join("")}</div>
+        ${others.length?`<p class="why">다른 후보: ${others.join(", ")}</p>`:""}
+      </div>`}}).sort((x,y)=>y.s-x.s).map(x=>x.html).join("")}
+    <h2 style="margin-top:24px">${loc&&sortMode==="near"?"가까운 순 (적합도 높은 카페 중)":"내 성향 기준 전체 순위 (적합도)"}</h2>
+    <div class="card">${rankedView.map(({c,s},i)=>`<div class="rank"><span>${i+1}. ${c.name}${loc?` <span class="sub">· ${distText(c)}</span>`:""}</span><strong>${s}%</strong></div>`).join("")}</div>
     ${experimentCard()}
     <h2 style="margin-top:24px">조사 인사이트</h2>
     ${INSIGHTS.map(i=>`<div class="card"><strong>${i.h}</strong><p class="why">${i.p}</p></div>`).join("")}
@@ -455,7 +503,7 @@ function renderResult(){
 }
 
 root.innerHTML=`
-  <h1>☕ 성향별 공부 카페 추천 <span class="tag">2안 · 후기 분석</span></h1>
+  <h1>☕ 카공핏 <span class="tag">2안 · 후기 분석</span></h1>
   <p class="sub">블로그·카페 후기를 분석한 ${CAFES.length}곳 중에서, 내향·외향 성향과 인원에 맞는 카페를 추천해 드려요. 위치 기능으로 가까운 곳도 찾을 수 있어요.</p>
   <button class="primary" id="go">시작하기</button>`;
 $("#go").onclick=start;
